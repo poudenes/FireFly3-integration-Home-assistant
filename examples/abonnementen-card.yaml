@@ -110,6 +110,7 @@ cards:
             h += '<div style="height:6px;background:#2B3035;border-radius:3px;overflow:hidden;">';
             h += '<div style="width:' + pct + '%;height:100%;background:linear-gradient(90deg,#43A047,#388E3C);border-radius:3px;"></div>';
             h += '</div>';
+            h += '<div style="height:2px;background:#3A4046;margin:14px 0 0;"></div>';
 
             if (deze.length) {
               h += section('Deze maand', '#4ECDC4', deze.length);

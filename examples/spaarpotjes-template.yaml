@@ -69,7 +69,12 @@ button_card_templates:
               var v = Math.max(0, Math.min(100, p));
               return 'hsl(' + Math.round(v * 1.2) + ', 75%, 50%)';
             };
-            var grad = function(p) { return p >= 100 ? 'linear-gradient(90deg,#43A047,#388E3C)' : 'linear-gradient(90deg,#4ECDC4,#45B7AA)'; };
+            // Bar colour: same red-to-green scale as the percentage.
+            var grad = function(p) {
+              var v = Math.max(0, Math.min(100, p));
+              var hue = Math.round(v * 1.2);
+              return 'linear-gradient(90deg, hsl(' + hue + ', 75%, 45%), hsl(' + hue + ', 75%, 55%))';
+            };
             var totPct = doel > 0 ? gespaard / doel * 100 : null;
 
             var h = '<div style="text-align:left;">';
@@ -85,6 +90,7 @@ button_card_templates:
             } else {
               h += '<div style="margin-bottom:14px;"></div>';
             }
+            h += '<div style="height:2px;background:#3A4046;margin:0 0 6px;"></div>';
 
             rows.forEach(function(r, i) {
               var last = i === rows.length - 1;
