@@ -1,4 +1,4 @@
-"""Kleine async client voor de Firefly III API."""
+"""Small async client for the Firefly III API."""
 
 from __future__ import annotations
 
@@ -10,19 +10,19 @@ import aiohttp
 
 
 class FireflyError(Exception):
-    """Basisfout."""
+    """Base error."""
 
 
 class FireflyAuthError(FireflyError):
-    """Token ongeldig of geen rechten."""
+    """Invalid token or insufficient permissions."""
 
 
 class FireflyConnectionError(FireflyError):
-    """Firefly III niet bereikbaar of onverwacht antwoord."""
+    """Firefly III unreachable or unexpected response."""
 
 
 class FireflyApi:
-    """Leest data uit Firefly III via /api/v1."""
+    """Reads data from Firefly III via /api/v1."""
 
     def __init__(self, session: aiohttp.ClientSession, url: str, token: str) -> None:
         self._session = session
@@ -41,7 +41,7 @@ class FireflyApi:
                     if resp.status in (401, 403):
                         raise FireflyAuthError(f"HTTP {resp.status}")
                     if resp.status >= 400:
-                        raise FireflyConnectionError(f"HTTP {resp.status} op {path}")
+                        raise FireflyConnectionError(f"HTTP {resp.status} on {path}")
                     return await resp.json(content_type=None)
         except FireflyError:
             raise
@@ -49,7 +49,7 @@ class FireflyApi:
             raise FireflyConnectionError(str(err) or type(err).__name__) from err
 
     async def _get_all(self, path: str, params: dict[str, Any] | None = None) -> list[dict]:
-        """Haal alle pagina's op."""
+        """Fetch all pages."""
         items: list[dict] = []
         page = 1
         while True:
@@ -65,15 +65,15 @@ class FireflyApi:
 
     async def asset_accounts(self) -> list[dict]:
         items = await self._get_all("/accounts", {"type": "asset"})
-        # extra vangnet: alleen echte betaal-/spaarrekeningen, geen
-        # winkels/begunstigden (expense/revenue-rekeningen)
+        # Safety net: only real asset accounts, no shops/payees
+        # (expense/revenue accounts).
         return [i for i in items if i.get("attributes", {}).get("type") == "asset"]
 
     async def piggy_banks(self) -> list[dict]:
         return await self._get_all("/piggy-banks")
 
     async def bills(self, start: date, end: date) -> list[dict]:
-        """Abonnementen (in de API nog 'bills') met pay_dates/paid_dates voor de periode."""
+        """Subscriptions ('bills' in the API) with pay_dates/paid_dates for the period."""
         return await self._get_all(
             "/bills", {"start": start.isoformat(), "end": end.isoformat()}
         )

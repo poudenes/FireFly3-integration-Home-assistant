@@ -1,0 +1,31 @@
+# Accounts as a table: a standard Markdown card, no extra frontend plugins needed.
+
+type: markdown
+content: >
+  {%- macro money(v) -%}{{ '{:,.2f}'.format(v | float(0)) }}{%- endmacro -%}
+
+  {%- set ns = namespace(rows=[], total=0, unit='') -%}
+
+  {%- for e in integration_entities('firefly3') if
+  e.startswith('sensor.account_') and e.endswith('_balance') and
+  states(e) not in ['unavailable', 'unknown'] -%}
+    {%- set ns.unit = state_attr(e, 'unit_of_measurement') or ns.unit -%}
+    {%- set ns.rows = ns.rows + [dict(name=(device_attr(e, 'name') or e) | replace('Account ', ''), balance=states(e) | float(0))] -%}
+    {%- set ns.total = ns.total + states(e) | float(0) -%}
+  {%- endfor -%}
+
+  ## 🏦 Accounts
+
+
+  | Account | Balance ({{ ns.unit }}) |
+
+  |:--|--:|
+
+  {% for r in ns.rows | sort(attribute='balance', reverse=true) -%}
+
+  | {{ r.name }}  | {% if r.balance < 0 %}<font color="#e53935">{{
+  money(r.balance) }}</font>{% else %}{{ money(r.balance) }}{% endif %} |
+
+  {% endfor -%}
+
+  | **Total** | **{{ money(ns.total) }}** |

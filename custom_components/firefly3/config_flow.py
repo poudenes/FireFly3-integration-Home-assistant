@@ -1,4 +1,4 @@
-"""Config flow voor Firefly III Overzicht."""
+"""Config flow for Firefly III Overview."""
 
 from __future__ import annotations
 
@@ -61,12 +61,12 @@ def _error_for(err: Exception) -> str:
         return "invalid_auth"
     if isinstance(err, FireflyConnectionError):
         return "cannot_connect"
-    _LOGGER.exception("Onverwachte fout bij verbinden met Firefly III")
+    _LOGGER.exception("Unexpected error while connecting to Firefly III")
     return "unknown"
 
 
 async def _fetch_choices(api: FireflyApi) -> dict[str, list[dict]]:
-    """Alle rekeningen, spaarpotjes en abonnementen om uit te kiezen."""
+    """All accounts, piggy banks and subscriptions to choose from."""
     start, end = current_period()
     return {
         CONF_ACCOUNTS: await api.asset_accounts(),
@@ -79,7 +79,7 @@ def _options(items: list[dict]) -> list[SelectOptionDict]:
     def label(i: dict) -> str:
         a = i.get("attributes", {})
         name = a.get("name") or str(i["id"])
-        return name if a.get("active", True) else f"{name} (inactief)"
+        return name if a.get("active", True) else f"{name} (inactive)"
 
     return [
         SelectOptionDict(value=str(i["id"]), label=label(i))
@@ -90,9 +90,9 @@ def _options(items: list[dict]) -> list[SelectOptionDict]:
 def _selection_schema(
     choices: dict[str, list[dict]], selected: dict[str, list[str]] | None
 ) -> dict:
-    """Schema-velden voor de drie keuzelijsten.
+    """Schema fields for the three selection lists.
 
-    Een lege lijst betekent: alle items van die soort.
+    An empty list means: all items of that type.
     """
     fields: dict = {}
     for kind in KINDS:
@@ -110,6 +110,7 @@ def _selection_schema(
 
 class FireflyConfigFlow(ConfigFlow, domain=DOMAIN):
     VERSION = 1
+    MINOR_VERSION = 2  # 2: English entity IDs (see __init__.async_migrate_entry)
 
     def __init__(self) -> None:
         self._data: dict[str, Any] = {}

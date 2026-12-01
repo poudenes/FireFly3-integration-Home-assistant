@@ -3,6 +3,21 @@
 All notable changes to this project are documented here.
 Versions follow [Semantic Versioning](https://semver.org/): `MAJOR.MINOR.PATCH`.
 
+## [2.0.0] - 2026-12-01
+### Breaking changes
+- All sensors, entity IDs, attributes, status values and device names are now in English.
+  Existing entity IDs are renamed automatically on the first start (history is kept); IDs you renamed
+  yourself are left alone. Dashboards, automations and templates that use the old names need updating.
+  See [Upgrading to 2.0](README.md#upgrading-to-20) for the full mapping.
+- Subscription status values: `betaald` → `paid`, `te_laat` → `overdue`, `niet_deze_maand` → `not_this_month`,
+  `inactief` → `inactive` (`open` is unchanged).
+- Integration name: "Firefly III Overzicht" → "Firefly III Overview".
+
+### Changed
+- Example cards rewritten in English with new file names, variables and template name (`firefly_piggy_banks`).
+  Dates, numbers and currency now follow the Home Assistant language and the sensors' currency.
+- Code comments and log messages in English.
+
 ## [1.2.1] - 2026-12-01
 ### Fixed
 - Piggy bank progress (`Voortgang` sensor and the `voortgang` attribute) was empty when Firefly III didn't send a

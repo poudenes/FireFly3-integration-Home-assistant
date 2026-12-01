@@ -1,0 +1,136 @@
+# button-card template: the piggy banks of one Firefly III group.
+#
+# Paste this block at the top of the raw dashboard configuration
+# (dashboard → ✏️ → ⋮ → Raw configuration editor), at the same level as `views:`.
+# Then use it once per group with `template: firefly_piggy_banks` (see piggy-banks-card.yaml).
+#
+# Variables:
+#   group              (required) group name exactly as in Firefly III, case-sensitive.
+#                      Piggy banks without a group count as "Other".
+#   show_progress      true/false – progress bar per piggy bank (default true).
+#   show_header        true/false – grey line "<group> · N piggy banks" above the total (default false).
+#   exclude_from_total list of piggy bank names that are shown but left out of the total and target.
+
+button_card_templates:
+  firefly_piggy_banks:
+    show_name: false
+    show_state: false
+    show_icon: false
+    show_label: false
+    tap_action:
+      action: none
+    triggers_update: all
+    variables:
+      group: Other
+      show_progress: true
+      show_header: false
+      exclude_from_total: []
+    custom_fields:
+      pb: |
+        [[[
+          return (function() {
+            var group = variables.group;
+            var showProgress = variables.show_progress !== false;
+            var exclude = variables.exclude_from_total || [];
+            var lang = (hass.locale && hass.locale.language) || hass.language || 'en';
+            var currency = 'EUR';
+            var money = function(v) {
+              return (parseFloat(v) || 0).toLocaleString(lang, { style: 'currency', currency: currency });
+            };
+
+            var rows = [], saved = 0, target = 0;
+            Object.keys(states).forEach(function(e) {
+              if (!e.startsWith('sensor.piggy_bank_') || !e.endsWith('_saved')) return;
+              var reg = hass.entities && hass.entities[e];
+              if (!reg || reg.platform !== 'firefly3') return;
+              var s = states[e];
+              if (s.state === 'unavailable' || s.state === 'unknown') return;
+              var a = s.attributes;
+              if ((a.group || 'Other') !== group) return;
+              if (a.unit_of_measurement) currency = a.unit_of_measurement;
+
+              var dev = reg.device_id && hass.devices ? hass.devices[reg.device_id] : null;
+              var name = ((dev && (dev.name_by_user || dev.name)) || e).replace('Piggy bank ', '');
+              var g = parseFloat(s.state) || 0;
+              var d = a.target != null ? parseFloat(a.target) : null;
+              var p = a.progress != null ? parseFloat(a.progress) : (d ? g / d * 100 : null);
+
+              rows.push({ name: name, g: g, d: d, p: p, sort: p != null ? p : -1 });
+              if (exclude.indexOf(name) === -1) {
+                saved += g;
+                if (d != null) target += d;
+              }
+            });
+
+            if (!rows.length) {
+              return '<div style="color:#6C757D;font-size:13px;text-align:left;">No piggy banks found in group “' + group + '”. Does the name match exactly (case-sensitive)?</div>';
+            }
+            rows.sort(function(a, b) { return b.sort - a.sort; });
+
+            // Percentage and bar colour: smooth from red (0%) via orange and yellow to green (100%).
+            var colour = function(p) {
+              var v = Math.max(0, Math.min(100, p));
+              return 'hsl(' + Math.round(v * 1.2) + ', 75%, 50%)';
+            };
+            var grad = function(p) {
+              var v = Math.max(0, Math.min(100, p));
+              var hue = Math.round(v * 1.2);
+              return 'linear-gradient(90deg, hsl(' + hue + ', 75%, 45%), hsl(' + hue + ', 75%, 55%))';
+            };
+            var totPct = target > 0 ? saved / target * 100 : null;
+
+            var h = '<div style="text-align:left;">';
+            if (variables.show_header) {
+              h += '<div style="color:#6C757D;font-size:11px;margin-bottom:4px;">' + group + ' · ' + rows.length + ' piggy banks</div>';
+            }
+            h += '<div style="color:#4ECDC4;font-size:18px;font-weight:700;">' + money(saved) + '</div>';
+            if (target > 0) {
+              h += '<div style="color:#ADB5BD;font-size:12px;margin:2px 0 8px;">of ' + money(target) + ' · ' + Math.round(totPct) + '%</div>';
+              h += '<div style="height:6px;background:#2B3035;border-radius:3px;overflow:hidden;margin-bottom:16px;">';
+              h += '<div style="width:' + Math.min(100, totPct) + '%;height:100%;background:' + grad(totPct) + ';border-radius:3px;"></div>';
+              h += '</div>';
+            } else {
+              h += '<div style="margin-bottom:14px;"></div>';
+            }
+            h += '<div style="height:2px;background:#3A4046;margin:0 0 6px;"></div>';
+
+            rows.forEach(function(r, i) {
+              var last = i === rows.length - 1;
+              h += '<div style="padding:7px 0;' + (last ? '' : 'border-bottom:1px solid #2B3035;') + '">';
+              h += '<div style="display:flex;align-items:baseline;justify-content:space-between;gap:8px;">';
+              h += '<div style="color:#F8F9FA;font-size:13px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">' + r.name + '</div>';
+              h += '<div style="flex-shrink:0;font-size:13px;white-space:nowrap;">';
+              h += '<span style="color:#F8F9FA;font-weight:600;">' + money(r.g) + '</span>';
+              h += '<span style="color:#6C757D;font-size:12px;"> / ' + (r.d != null ? money(r.d) : '—') + '</span>';
+              h += '</div>';
+              h += '</div>';
+
+              if (showProgress) {
+                h += '<div style="display:flex;align-items:center;gap:8px;margin-top:5px;">';
+                if (r.p != null) {
+                  h += '<div style="flex:1;height:8px;background:#2B3035;border-radius:3px;overflow:hidden;">';
+                  h += '<div style="width:' + Math.min(100, r.p) + '%;height:100%;background:' + grad(r.p) + ';border-radius:3px;"></div>';
+                  h += '</div>';
+                  h += '<div style="width:44px;flex-shrink:0;color:' + colour(r.p) + ';font-size:12px;font-weight:600;text-align:right;">' + Math.round(r.p) + '%</div>';
+                } else {
+                  h += '<div style="color:#6C757D;font-size:11px;">no target set</div>';
+                }
+                h += '</div>';
+              }
+              h += '</div>';
+            });
+
+            h += '</div>';
+            return h;
+          })();
+        ]]]
+    styles:
+      card:
+        - padding: 18px
+      grid:
+        - grid-template-areas: '"pb"'
+        - grid-template-columns: 1fr
+      custom_fields:
+        pb:
+          - white-space: normal
+          - text-align: left

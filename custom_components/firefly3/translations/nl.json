@@ -61,11 +61,11 @@
     "sensor": {
       "subscription_status": {
         "state": {
-          "betaald": "Betaald",
+          "paid": "Betaald",
           "open": "Nog te betalen",
-          "te_laat": "Te laat",
-          "niet_deze_maand": "Niet deze maand",
-          "inactief": "Inactief"
+          "overdue": "Te laat",
+          "not_this_month": "Niet deze maand",
+          "inactive": "Inactief"
         }
       }
     }

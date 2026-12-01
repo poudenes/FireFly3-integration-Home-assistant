@@ -1,4 +1,4 @@
-"""Sensoren voor Firefly III Overzicht."""
+"""Sensors for Firefly III Overview."""
 
 from __future__ import annotations
 
@@ -22,7 +22,7 @@ from .const import DOMAIN, MANUFACTURER, SUBSCRIPTION_STATES
 from .coordinator import FireflyConfigEntry, FireflyCoordinator
 
 
-# ---------- hulpfuncties ----------
+# ---------- helpers ----------
 
 def _num(value: Any) -> float | None:
     if value in (None, ""):
@@ -40,7 +40,7 @@ def _date(value: Any) -> date | None:
 
 
 def _piggy_percentage(a: dict) -> float | None:
-    """Voortgang in %; zelf berekend als Firefly III het niet meestuurt (bijv. bij € 0 gespaard)."""
+    """Progress in %; calculated when Firefly III doesn't send it (e.g. nothing saved yet)."""
     if (pct := _num(a.get("percentage"))) is not None:
         return pct
     target = _num(a.get("target_amount"))
@@ -50,7 +50,7 @@ def _piggy_percentage(a: dict) -> float | None:
 
 
 def _bill_info(bill: dict) -> dict[str, Any]:
-    """Bepaal status, verwachte datum en betaling binnen de huidige maand."""
+    """Determine status, expected date and payment within the current month."""
     a = bill.get("attributes", {})
     today = dt_util.now().date()
     pay_dates = sorted(d for d in (_date(x) for x in a.get("pay_dates") or []) if d)
@@ -58,13 +58,13 @@ def _bill_info(bill: dict) -> dict[str, Any]:
     last = paid[-1] if paid else None
 
     if not a.get("active", True):
-        status = "inactief"
+        status = "inactive"
     elif last:
-        status = "betaald"
+        status = "paid"
     elif pay_dates:
-        status = "te_laat" if pay_dates[0] < today else "open"
+        status = "overdue" if pay_dates[0] < today else "open"
     else:
-        status = "niet_deze_maand"
+        status = "not_this_month"
 
     return {
         "status": status,
@@ -88,7 +88,7 @@ async def async_setup_entry(
 
     @callback
     def _add_new() -> None:
-        """Voeg sensoren toe voor nieuwe rekeningen/spaarpotjes/abonnementen."""
+        """Add sensors for new accounts, piggy banks and subscriptions."""
         data = coordinator.data
         if data is None:
             return
@@ -107,10 +107,10 @@ async def async_setup_entry(
                 new.extend(
                     [
                         SubscriptionStatusSensor(coordinator, bill_id),
-                        SubscriptionDateSensor(coordinator, bill_id, "expected", "Verwachte datum", "mdi:calendar-clock"),
-                        SubscriptionPaidTextSensor(coordinator, bill_id, "paid_date", "Betaald op", "mdi:calendar-check"),
-                        SubscriptionPaidTextSensor(coordinator, bill_id, "paid_amount", "Betaald bedrag", "mdi:cash-check"),
-                        SubscriptionAmountSensor(coordinator, bill_id, "expected_amount", "Verwacht bedrag"),
+                        SubscriptionDateSensor(coordinator, bill_id, "expected", "Expected date", "mdi:calendar-clock"),
+                        SubscriptionPaidTextSensor(coordinator, bill_id, "paid_date", "Paid on", "mdi:calendar-check"),
+                        SubscriptionPaidTextSensor(coordinator, bill_id, "paid_amount", "Amount paid", "mdi:cash-check"),
+                        SubscriptionAmountSensor(coordinator, bill_id, "expected_amount", "Expected amount"),
                     ]
                 )
         if new:
@@ -120,14 +120,14 @@ async def async_setup_entry(
     entry.async_on_unload(coordinator.async_add_listener(_add_new))
 
 
-# ---------- basisklassen ----------
+# ---------- base classes ----------
 
 class FireflyItemSensor(CoordinatorEntity[FireflyCoordinator], SensorEntity):
-    """Sensor die hoort bij één rekening, spaarpot of abonnement."""
+    """Sensor that belongs to one account, piggy bank or subscription."""
 
     _attr_has_entity_name = True
-    _kind = ""          # attribuutnaam in FireflyData
-    _model = ""         # ook prefix voor de apparaatnaam
+    _kind = ""          # attribute name in FireflyData
+    _model = ""         # also the prefix of the device name
     _url_path: str | None = None
 
     def __init__(self, coordinator: FireflyCoordinator, item_id: str, key: str, name: str) -> None:
@@ -135,6 +135,7 @@ class FireflyItemSensor(CoordinatorEntity[FireflyCoordinator], SensorEntity):
         entry = coordinator.config_entry
         self._item_id = item_id
         self._attr_name = name
+        # unique_id is unchanged since 0.2.x; renaming it would create new entities.
         self._attr_unique_id = f"{entry.entry_id}_{self._kind}_{item_id}_{key}"
         item_name = self._attrs.get("name", item_id)
         self._attr_device_info = DeviceInfo(
@@ -163,11 +164,11 @@ class FireflyItemSensor(CoordinatorEntity[FireflyCoordinator], SensorEntity):
         return super().available and self._item is not None
 
 
-# ---------- rekeningen ----------
+# ---------- accounts ----------
 
 class AccountBalanceSensor(FireflyItemSensor):
     _kind = "accounts"
-    _model = "Rekening"
+    _model = "Account"
     _url_path = "accounts/show"
     _attr_device_class = SensorDeviceClass.MONETARY
     _attr_state_class = SensorStateClass.TOTAL
@@ -175,7 +176,7 @@ class AccountBalanceSensor(FireflyItemSensor):
     _attr_icon = "mdi:bank"
 
     def __init__(self, coordinator: FireflyCoordinator, item_id: str) -> None:
-        super().__init__(coordinator, item_id, "balance", "Saldo")
+        super().__init__(coordinator, item_id, "balance", "Balance")
 
     @property
     def native_value(self) -> float | None:
@@ -190,19 +191,19 @@ class AccountBalanceSensor(FireflyItemSensor):
         a = self._attrs
         return {
             "iban": a.get("iban"),
-            "rekeningnummer": a.get("account_number"),
-            "rol": a.get("account_role"),
-            "actief": a.get("active"),
-            "telt_mee_in_vermogen": a.get("include_net_worth"),
-            "saldo_datum": a.get("current_balance_date"),
+            "account_number": a.get("account_number"),
+            "role": a.get("account_role"),
+            "active": a.get("active"),
+            "include_net_worth": a.get("include_net_worth"),
+            "balance_date": a.get("current_balance_date"),
         }
 
 
 class TotalBalanceSensor(CoordinatorEntity[FireflyCoordinator], SensorEntity):
-    """Totaal van alle actieve rekeningen die meetellen in je vermogen."""
+    """Total of all active accounts that count towards net worth."""
 
     _attr_has_entity_name = True
-    _attr_name = "Totaal saldo"
+    _attr_name = "Total balance"
     _attr_device_class = SensorDeviceClass.MONETARY
     _attr_state_class = SensorStateClass.TOTAL
     _attr_suggested_display_precision = 2
@@ -250,27 +251,27 @@ class TotalBalanceSensor(CoordinatorEntity[FireflyCoordinator], SensorEntity):
         totals, _ = self._totals()
         data = self.coordinator.data
         return {
-            "per_valuta": {k: round(v, 2) for k, v in totals.items()},
-            "aantal_rekeningen": len(data.accounts),
-            "periode_start": data.period_start.isoformat(),
-            "periode_eind": data.period_end.isoformat(),
+            "per_currency": {k: round(v, 2) for k, v in totals.items()},
+            "account_count": len(data.accounts),
+            "period_start": data.period_start.isoformat(),
+            "period_end": data.period_end.isoformat(),
         }
 
 
-# ---------- spaarpotjes ----------
+# ---------- piggy banks ----------
 
-# (veld in API, naam, monetair?, icoon)
+# (API field / key, name, monetary?, icon)
 PIGGY_SENSORS = [
-    ("current_amount", "Gespaard", True, "mdi:piggy-bank"),
-    ("target_amount", "Doel", True, "mdi:flag-checkered"),
-    ("left_to_save", "Nog te sparen", True, "mdi:cash-clock"),
-    ("percentage", "Voortgang", False, "mdi:percent-circle"),
+    ("current_amount", "Saved", True, "mdi:piggy-bank"),
+    ("target_amount", "Target", True, "mdi:flag-checkered"),
+    ("left_to_save", "Left to save", True, "mdi:cash-clock"),
+    ("percentage", "Progress", False, "mdi:percent-circle"),
 ]
 
 
 class PiggySensor(FireflyItemSensor):
     _kind = "piggy_banks"
-    _model = "Spaarpot"
+    _model = "Piggy bank"
     _url_path = "piggy-banks/show"
     _attr_suggested_display_precision = 2
 
@@ -307,26 +308,26 @@ class PiggySensor(FireflyItemSensor):
         if self._field != "current_amount":
             return None
         a = self._attrs
-        # Firefly 6.2+: meerdere rekeningen per spaarpot; ouder: account_name
+        # Firefly III 6.2+: several accounts per piggy bank; older: account_name
         accounts = [x.get("name") for x in a.get("accounts") or [] if x.get("name")]
         if not accounts and a.get("account_name"):
             accounts = [a["account_name"]]
         return {
-            "doel": _num(a.get("target_amount")),
-            "voortgang": _piggy_percentage(a),
-            "startdatum": a.get("start_date"),
-            "doeldatum": a.get("target_date"),
-            "rekeningen": accounts,
-            "groep": a.get("object_group_title"),
-            "actief": a.get("active"),
+            "target": _num(a.get("target_amount")),
+            "progress": _piggy_percentage(a),
+            "start_date": a.get("start_date"),
+            "target_date": a.get("target_date"),
+            "accounts": accounts,
+            "group": a.get("object_group_title"),
+            "active": a.get("active"),
         }
 
 
-# ---------- abonnementen ----------
+# ---------- subscriptions ----------
 
 class SubscriptionBase(FireflyItemSensor):
     _kind = "bills"
-    _model = "Abonnement"
+    _model = "Subscription"
 
     @property
     def _info(self) -> dict[str, Any]:
@@ -356,18 +357,18 @@ class SubscriptionStatusSensor(SubscriptionBase):
             return d.isoformat() if d else None
 
         return {
-            "verwachte_datum": iso(info.get("expected")),
-            "volgende_verwachte_datum": iso(info.get("next_expected")),
-            "betaald_op": iso(info.get("paid_date")),
-            "betaald_bedrag": info.get("paid_amount"),
-            "aantal_betalingen_deze_maand": info.get("paid_count"),
-            "bedrag_min": _num(a.get("amount_min")),
-            "bedrag_max": _num(a.get("amount_max")),
-            "valuta": a.get("currency_code"),
-            "frequentie": a.get("repeat_freq"),
-            "groep": a.get("object_group_title"),
-            "periode_start": data.period_start.isoformat(),
-            "periode_eind": data.period_end.isoformat(),
+            "expected_date": iso(info.get("expected")),
+            "next_expected_date": iso(info.get("next_expected")),
+            "paid_on": iso(info.get("paid_date")),
+            "amount_paid": info.get("paid_amount"),
+            "payments_this_month": info.get("paid_count"),
+            "amount_min": _num(a.get("amount_min")),
+            "amount_max": _num(a.get("amount_max")),
+            "currency": a.get("currency_code"),
+            "frequency": a.get("repeat_freq"),
+            "group": a.get("object_group_title"),
+            "period_start": data.period_start.isoformat(),
+            "period_end": data.period_end.isoformat(),
         }
 
 
@@ -407,20 +408,16 @@ class SubscriptionAmountSensor(SubscriptionBase):
         return self._attrs.get("currency_code")
 
 
-MAANDEN = [
-    "januari", "februari", "maart", "april", "mei", "juni", "juli",
-    "augustus", "september", "oktober", "november", "december",
+MONTHS = [
+    "January", "February", "March", "April", "May", "June", "July",
+    "August", "September", "October", "November", "December",
 ]
 
 
-def _eur(value: float) -> str:
-    return "€ " + f"{value:,.2f}".replace(",", "#").replace(".", ",").replace("#", ".")
-
-
 class SubscriptionPaidTextSensor(SubscriptionBase):
-    """Betaaldatum of -bedrag als leesbare tekst, met een tekst als er nog niets betaald is.
+    """Payment date or amount as readable text, with a text when nothing has been paid yet.
 
-    De ruwe waarden (ISO-datum en getal) staan als attributen op de Status-sensor.
+    The raw values (ISO date and number) are attributes of the Status sensor.
     """
 
     def __init__(self, coordinator, item_id, field: str, name: str, icon: str) -> None:
@@ -435,8 +432,9 @@ class SubscriptionPaidTextSensor(SubscriptionBase):
         value = self._info.get(self._field)
         if self._field == "paid_date":
             if value is None:
-                return "Datum onbekend"
-            return f"{value.day} {MAANDEN[value.month - 1]} {value.year}"
+                return "Date unknown"
+            return f"{value.day} {MONTHS[value.month - 1]} {value.year}"
         if value is None:
-            return "Nog niet betaald"
-        return _eur(value)
+            return "Not paid yet"
+        symbol = self._attrs.get("currency_symbol") or self._attrs.get("currency_code") or ""
+        return f"{symbol} {value:,.2f}".strip()

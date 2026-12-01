@@ -1,0 +1,31 @@
+# Piggy banks of one group, using the template from piggy-banks-template.yaml.
+# Copy this block for each group and change only the variables.
+
+type: vertical-stack
+title: Fixed costs
+cards:
+  - type: custom:button-card
+    template: firefly_piggy_banks
+    variables:
+      group: Fixed costs
+      exclude_from_total:
+        - Groceries
+
+# More examples (each one a separate card):
+#
+# - type: vertical-stack
+#   title: Set aside from salary
+#   cards:
+#     - type: custom:button-card
+#       template: firefly_piggy_banks
+#       variables:
+#         group: Set aside from salary
+#         show_header: true
+#
+# - type: vertical-stack
+#   title: Yearly costs 2026
+#   cards:
+#     - type: custom:button-card
+#       template: firefly_piggy_banks
+#       variables:
+#         group: Yearly costs 2026

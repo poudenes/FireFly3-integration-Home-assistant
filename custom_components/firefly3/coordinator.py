@@ -1,4 +1,4 @@
-"""Data-coördinator voor Firefly III Overzicht."""
+"""Data update coordinator for Firefly III Overview."""
 
 from __future__ import annotations
 
@@ -36,7 +36,7 @@ def current_period() -> tuple[date, date]:
 
 
 def _only(items: list[dict], wanted: set[str]) -> list[dict]:
-    """Alleen de gekozen items; zonder keuze alle items."""
+    """Only the selected items; all items when nothing is selected."""
     if not wanted:
         return items
     return [i for i in items if str(i["id"]) in wanted]
@@ -52,7 +52,7 @@ class FireflyData:
 
 
 class FireflyCoordinator(DataUpdateCoordinator[FireflyData]):
-    """Haalt periodiek de gekozen rekeningen, spaarpotjes en abonnementen op."""
+    """Periodically fetches the selected accounts, piggy banks and subscriptions."""
 
     config_entry: FireflyConfigEntry
 
@@ -90,7 +90,7 @@ class FireflyCoordinator(DataUpdateCoordinator[FireflyData]):
         try:
             group = await self.api.transaction_group(str(group_id))
         except FireflyConnectionError as err:
-            _LOGGER.debug("Bedrag van transactie %s niet op te halen: %s", group_id, err)
+            _LOGGER.debug("Could not fetch amount of transaction %s: %s", group_id, err)
             return None
         splits = group.get("attributes", {}).get("transactions", [])
         match = next(
@@ -112,7 +112,7 @@ class FireflyCoordinator(DataUpdateCoordinator[FireflyData]):
         want_pig = self._selected(CONF_PIGGY_BANKS)
         want_bill = self._selected(CONF_BILLS)
         try:
-            # Een lege selectie betekent: alles van die soort.
+            # An empty selection means: everything of that type.
             accounts = _only(await self.api.asset_accounts(), want_acc)
             piggies = _only(await self.api.piggy_banks(), want_pig)
             bills = _only(await self.api.bills(start, end), want_bill)
@@ -130,10 +130,10 @@ class FireflyCoordinator(DataUpdateCoordinator[FireflyData]):
         except FireflyAuthError as err:
             raise ConfigEntryAuthFailed(str(err)) from err
         except FireflyConnectionError as err:
-            raise UpdateFailed(f"Firefly III niet bereikbaar: {err}") from err
+            raise UpdateFailed(f"Firefly III unreachable: {err}") from err
 
         _LOGGER.debug(
-            "Firefly: %s rekeningen, %s spaarpotjes, %s abonnementen",
+            "Firefly: %s accounts, %s piggy banks, %s subscriptions",
             len(accounts), len(piggies), len(bills),
         )
         return FireflyData(

@@ -1,17 +1,17 @@
-"""Constanten voor Firefly III Overzicht."""
+"""Constants for Firefly III Overview."""
 
 DOMAIN = "firefly3"
 
 CONF_SCAN_INTERVAL = "scan_interval"
-DEFAULT_SCAN_INTERVAL = 15  # minuten
+DEFAULT_SCAN_INTERVAL = 15  # minutes
 
 MANUFACTURER = "Firefly III"
 
-SUBSCRIPTION_STATES = ["betaald", "open", "te_laat", "niet_deze_maand", "inactief"]
+SUBSCRIPTION_STATES = ["paid", "open", "overdue", "not_this_month", "inactive"]
 
 CONF_ACCOUNTS = "accounts"
 CONF_PIGGY_BANKS = "piggy_banks"
 CONF_BILLS = "bills"
 
-# Andere sleutels waaronder het token kan staan (o.a. door versie 1.0.x).
+# Other keys the token may be stored under (for example by version 1.0.x).
 LEGACY_TOKEN_KEYS = ("access_token", "token", "api_key", "personal_access_token")
