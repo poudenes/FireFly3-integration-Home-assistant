@@ -50,7 +50,7 @@ button_card_templates:
               var naam = ((dev && (dev.name_by_user || dev.name)) || e).replace('Spaarpot ', '');
               var g = parseFloat(s.state) || 0;
               var d = a.doel != null ? parseFloat(a.doel) : null;
-              var p = a.voortgang != null ? parseFloat(a.voortgang) : null;
+              var p = a.voortgang != null ? parseFloat(a.voortgang) : (d ? g / d * 100 : null);
 
               rows.push({ naam: naam, g: g, d: d, p: p, sort: p != null ? p : -1 });
               if (uitsluiten.indexOf(naam) === -1) {

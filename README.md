@@ -140,6 +140,8 @@ template, and each card only sets the group.
   - **Later**: subscriptions not due this month (dimmed).
 - **Reads:** `sensor.abonnement_*_status` and the attributes `bedrag_min`, `bedrag_max`,
   `betaald_bedrag`, `betaald_op` and `verwachte_datum`. Inactive subscriptions are skipped.
+- **Sorting:** this month's list shows paid subscriptions first, then the ones still to pay, each group by name.
+  The *Later* list is sorted by name.
 - **Amounts:** the actual amount paid when paid; otherwise the average of the minimum and maximum amount.
 - **Colours:** change them in the `stat` block at the top of the code.
 

@@ -58,8 +58,12 @@ cards:
             });
 
             var byDate = function(x, y) { return x.datum < y.datum ? -1 : x.datum > y.datum ? 1 : 0; };
-            deze.sort(byDate);
-            later.sort(byDate);
+            // This month: paid first, then still to pay (open and overdue); each group by name.
+            var volgorde = { betaald: 0, open: 1, te_laat: 1 };
+            var byName = function(x, y) { return x.naam.localeCompare(y.naam, 'nl', { sensitivity: 'base' }); };
+            deze.sort(function(x, y) { return (volgorde[x.st] - volgorde[y.st]) || byName(x, y); });
+            // Later: by name. Use later.sort(byDate) to sort by expected date instead.
+            later.sort(byName);
 
             var chip = function(d, color, dim) {
               var c = '<div style="width:38px;flex-shrink:0;text-align:center;border-radius:6px;padding:3px 0;background:#2B3035;' + (color ? 'border-left:3px solid ' + color + ';' : '') + (dim ? 'opacity:0.6;' : '') + '">';

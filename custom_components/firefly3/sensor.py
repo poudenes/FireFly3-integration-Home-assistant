@@ -39,6 +39,16 @@ def _date(value: Any) -> date | None:
     return dt_util.parse_date(str(value)[:10])
 
 
+def _piggy_percentage(a: dict) -> float | None:
+    """Voortgang in %; zelf berekend als Firefly III het niet meestuurt (bijv. bij € 0 gespaard)."""
+    if (pct := _num(a.get("percentage"))) is not None:
+        return pct
+    target = _num(a.get("target_amount"))
+    if not target:
+        return None
+    return round((_num(a.get("current_amount")) or 0) / target * 100, 2)
+
+
 def _bill_info(bill: dict) -> dict[str, Any]:
     """Bepaal status, verwachte datum en betaling binnen de huidige maand."""
     a = bill.get("attributes", {})
@@ -282,6 +292,8 @@ class PiggySensor(FireflyItemSensor):
 
     @property
     def native_value(self) -> float | None:
+        if self._field == "percentage":
+            return _piggy_percentage(self._attrs)
         return _num(self._attrs.get(self._field))
 
     @property
@@ -301,7 +313,7 @@ class PiggySensor(FireflyItemSensor):
             accounts = [a["account_name"]]
         return {
             "doel": _num(a.get("target_amount")),
-            "voortgang": _num(a.get("percentage")),
+            "voortgang": _piggy_percentage(a),
             "startdatum": a.get("start_date"),
             "doeldatum": a.get("target_date"),
             "rekeningen": accounts,

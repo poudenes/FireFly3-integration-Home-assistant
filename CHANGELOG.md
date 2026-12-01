@@ -3,6 +3,15 @@
 All notable changes to this project are documented here.
 Versions follow [Semantic Versioning](https://semver.org/): `MAJOR.MINOR.PATCH`.
 
+## [1.2.1] - 2026-12-01
+### Fixed
+- Piggy bank progress (`Voortgang` sensor and the `voortgang` attribute) was empty when Firefly III didn't send a
+  percentage, for example when nothing has been saved yet. It's now calculated from the saved amount and the target.
+
+### Examples
+- Piggy bank card: falls back to saved ÷ target when no progress is available, instead of showing "geen doel ingesteld".
+- Subscriptions card: paid first, then still to pay, each group sorted by name; the *Later* list sorted by name.
+
 ## [1.2.0] - 2026-12-01
 ### Changed
 - An empty selection list now means **all** accounts, piggy banks or subscriptions, including ones added
