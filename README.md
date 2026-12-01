@@ -110,7 +110,8 @@ One card you reuse for each piggy bank group in Firefly III. The code lives in a
 template, and each card only sets the group.
 
 - **Shows:** the total saved, "van €… · …%" (of target) with a progress bar towards the combined target, and per
-  piggy bank the amount / target with its own bar. Bars turn green at 100%. Piggy banks without a target
+  piggy bank the amount / target with its own bar and percentage. The percentage changes colour
+  smoothly from red (0%) via orange and yellow to green (100%); bars turn green at 100%. Piggy banks without a target
   show "geen doel ingesteld" (no target set).
 - **Reads:** `sensor.spaarpot_*_gespaard` and the attributes `groep`, `doel` and `voortgang`.
 - **Sorting:** highest progress first; piggy banks without a target last.

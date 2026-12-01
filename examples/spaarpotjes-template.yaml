@@ -64,7 +64,11 @@ button_card_templates:
             }
             rows.sort(function(a, b) { return b.sort - a.sort; });
 
-            var kleur = function(p) { return p >= 100 ? '#43A047' : '#4ECDC4'; };
+            // Percentage colour: smooth from red (0%) via orange and yellow to green (100%).
+            var kleur = function(p) {
+              var v = Math.max(0, Math.min(100, p));
+              return 'hsl(' + Math.round(v * 1.2) + ', 75%, 50%)';
+            };
             var grad = function(p) { return p >= 100 ? 'linear-gradient(90deg,#43A047,#388E3C)' : 'linear-gradient(90deg,#4ECDC4,#45B7AA)'; };
             var totPct = doel > 0 ? gespaard / doel * 100 : null;
 
@@ -89,7 +93,7 @@ button_card_templates:
               h += '<div style="color:#F8F9FA;font-size:13px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">' + r.naam + '</div>';
               h += '<div style="flex-shrink:0;font-size:13px;white-space:nowrap;">';
               h += '<span style="color:#F8F9FA;font-weight:600;">' + eur(r.g) + '</span>';
-              h += '<span style="color:#6C757D;font-size:11px;"> / ' + (r.d != null ? eur(r.d) : '—') + '</span>';
+              h += '<span style="color:#6C757D;font-size:12px;"> / ' + (r.d != null ? eur(r.d) : '—') + '</span>';
               h += '</div>';
               h += '</div>';
 
@@ -99,7 +103,7 @@ button_card_templates:
                   h += '<div style="flex:1;height:8px;background:#2B3035;border-radius:3px;overflow:hidden;">';
                   h += '<div style="width:' + Math.min(100, r.p) + '%;height:100%;background:' + grad(r.p) + ';border-radius:3px;"></div>';
                   h += '</div>';
-                  h += '<div style="width:40px;flex-shrink:0;color:' + kleur(r.p) + ';font-size:11px;font-weight:600;text-align:right;">' + Math.round(r.p) + '%</div>';
+                  h += '<div style="width:40px;flex-shrink:0;color:' + kleur(r.p) + ';font-size:12px;font-weight:600;text-align:right;">' + Math.round(r.p) + '%</div>';
                 } else {
                   h += '<div style="color:#6C757D;font-size:11px;">geen doel ingesteld</div>';
                 }
