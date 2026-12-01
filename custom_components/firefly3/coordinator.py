@@ -35,6 +35,13 @@ def current_period() -> tuple[date, date]:
     )
 
 
+def _only(items: list[dict], wanted: set[str]) -> list[dict]:
+    """Alleen de gekozen items; zonder keuze alle items."""
+    if not wanted:
+        return items
+    return [i for i in items if str(i["id"]) in wanted]
+
+
 @dataclass
 class FireflyData:
     accounts: dict[str, dict]
@@ -105,12 +112,10 @@ class FireflyCoordinator(DataUpdateCoordinator[FireflyData]):
         want_pig = self._selected(CONF_PIGGY_BANKS)
         want_bill = self._selected(CONF_BILLS)
         try:
-            accounts = await self.api.asset_accounts() if want_acc else []
-            piggies = await self.api.piggy_banks() if want_pig else []
-            bills = await self.api.bills(start, end) if want_bill else []
-            accounts = [a for a in accounts if str(a["id"]) in want_acc]
-            piggies = [p for p in piggies if str(p["id"]) in want_pig]
-            bills = [b for b in bills if str(b["id"]) in want_bill]
+            # Een lege selectie betekent: alles van die soort.
+            accounts = _only(await self.api.asset_accounts(), want_acc)
+            piggies = _only(await self.api.piggy_banks(), want_pig)
+            bills = _only(await self.api.bills(start, end), want_bill)
             for bill in bills:
                 paid = []
                 for p in bill.get("attributes", {}).get("paid_dates") or []:

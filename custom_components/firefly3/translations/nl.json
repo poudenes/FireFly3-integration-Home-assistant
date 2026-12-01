@@ -22,11 +22,11 @@
       },
       "select": {
         "title": "Kies wat je in Home Assistant wilt zien",
-        "description": "Gevonden: {accounts} rekeningen, {piggy_banks} spaarpotjes en {bills} abonnementen. Elke rekening geeft 1 sensor, elk spaarpotje 4 en elk abonnement 5. Je kunt dit later aanpassen via Configureren.",
+        "description": "Gevonden: {accounts} rekeningen, {piggy_banks} spaarpotjes en {bills} abonnementen. Elke rekening geeft 1 sensor, elk spaarpotje 4 en elk abonnement 5. Je kunt dit later aanpassen via Configureren. Laat je een lijst leeg, dan komen alle items van die soort erin, ook items die je later in Firefly III toevoegt.",
         "data": {
-          "accounts": "Rekeningen",
-          "piggy_banks": "Spaarpotjes",
-          "bills": "Abonnementen"
+          "accounts": "Rekeningen (leeg = alles)",
+          "piggy_banks": "Spaarpotjes (leeg = alles)",
+          "bills": "Abonnementen (leeg = alles)"
         }
       }
     },
@@ -45,9 +45,9 @@
       "init": {
         "title": "Instellingen",
         "data": {
-          "accounts": "Rekeningen",
-          "piggy_banks": "Spaarpotjes",
-          "bills": "Abonnementen",
+          "accounts": "Rekeningen (leeg = alles)",
+          "piggy_banks": "Spaarpotjes (leeg = alles)",
+          "bills": "Abonnementen (leeg = alles)",
           "scan_interval": "Ververs-interval (minuten)"
         }
       }

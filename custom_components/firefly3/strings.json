@@ -22,11 +22,11 @@
       },
       "select": {
         "title": "Choose what to show in Home Assistant",
-        "description": "Found: {accounts} accounts, {piggy_banks} piggy banks and {bills} subscriptions. Each account creates 1 sensor, each piggy bank 4 and each subscription 5. You can change this later via Configure.",
+        "description": "Found: {accounts} accounts, {piggy_banks} piggy banks and {bills} subscriptions. Each account creates 1 sensor, each piggy bank 4 and each subscription 5. You can change this later via Configure. Leave a list empty to include all items of that type, including ones you add to Firefly III later.",
         "data": {
-          "accounts": "Accounts",
-          "piggy_banks": "Piggy banks",
-          "bills": "Subscriptions"
+          "accounts": "Accounts (leave empty for all)",
+          "piggy_banks": "Piggy banks (leave empty for all)",
+          "bills": "Subscriptions (leave empty for all)"
         }
       }
     },
@@ -45,9 +45,9 @@
       "init": {
         "title": "Settings",
         "data": {
-          "accounts": "Accounts",
-          "piggy_banks": "Piggy banks",
-          "bills": "Subscriptions",
+          "accounts": "Accounts (leave empty for all)",
+          "piggy_banks": "Piggy banks (leave empty for all)",
+          "bills": "Subscriptions (leave empty for all)",
           "scan_interval": "Update interval (minutes)"
         }
       }

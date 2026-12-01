@@ -92,7 +92,7 @@ def _selection_schema(
 ) -> dict:
     """Schema-velden voor de drie keuzelijsten.
 
-    Zonder eerdere keuze staat niets aangevinkt, zodat je bewust kiest.
+    Een lege lijst betekent: alle items van die soort.
     """
     fields: dict = {}
     for kind in KINDS:

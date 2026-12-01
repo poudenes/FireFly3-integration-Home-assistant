@@ -52,10 +52,11 @@ Go to **Settings → Devices & services → Add integration** and search for **F
    `https://firefly.example.com`, without `/api`) and the token.
    Turn off **Verify SSL certificate** if your server uses a self-signed certificate.
 2. Tick the accounts, piggy banks and subscriptions you want in Home Assistant.
+   **Leave a list empty to include all items of that type**, including ones you add to Firefly III later.
 
 ### Changing settings later
 - **Configure** on the integration: change the selection and the update interval (default 15 minutes).
-  Items you untick are removed from Home Assistant automatically.
+  Items you untick are removed from Home Assistant automatically. An empty list means "all".
 - When the token expires or is revoked, Home Assistant shows a repair notification asking for a new token.
 - To change the URL or the SSL setting, remove the integration and add it again.
 

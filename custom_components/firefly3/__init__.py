@@ -19,11 +19,19 @@ def _remove_unselected_devices(hass: HomeAssistant, entry: FireflyConfigEntry) -
     """Verwijder apparaten (en hun sensoren) die niet meer geselecteerd zijn."""
     eid = entry.entry_id
     wanted = {eid}
+    keep_all: list[str] = []  # soorten zonder selectie: alles houden
     for kind in (CONF_ACCOUNTS, CONF_PIGGY_BANKS, CONF_BILLS):
-        wanted |= {f"{eid}_{kind}_{i}" for i in entry.options.get(kind, [])}
+        if selected := entry.options.get(kind, []):
+            wanted |= {f"{eid}_{kind}_{i}" for i in selected}
+        else:
+            keep_all.append(f"{eid}_{kind}_")
+
+    def _keep(ident: str) -> bool:
+        return ident in wanted or any(ident.startswith(p) for p in keep_all)
+
     dev_reg = dr.async_get(hass)
     for device in dr.async_entries_for_config_entry(dev_reg, eid):
-        if not any(d == DOMAIN and i in wanted for d, i in device.identifiers):
+        if not any(d == DOMAIN and _keep(i) for d, i in device.identifiers):
             dev_reg.async_update_device(device.id, remove_config_entry_id=eid)
 
 

@@ -3,6 +3,12 @@
 All notable changes to this project are documented here.
 Versions follow [Semantic Versioning](https://semver.org/): `MAJOR.MINOR.PATCH`.
 
+## [1.2.0] - 2026-12-01
+### Changed
+- An empty selection list now means **all** accounts, piggy banks or subscriptions, including ones added
+  to Firefly III later. Previously an empty list added none. The setup and Configure screens say so next to each list.
+  Upgrading: if you left a list empty on purpose, all items of that type will now appear; tick the ones you want instead.
+
 ## [1.1.1] - 2026-11-27
 ### Changed
 - The URL field in the setup screen is no longer pre-filled with the author's server; it now shows example URLs as a hint.
