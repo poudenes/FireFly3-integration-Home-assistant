@@ -10,6 +10,8 @@
 #   show_progress      true/false – progress bar per piggy bank (default true).
 #   show_header        true/false – grey line "<group> · N piggy banks" above the total (default false).
 #   exclude_from_total list of piggy bank names that are shown but left out of the total and target.
+#   show_notes         true/false – show the piggy bank's notes from Firefly III in italics
+#                      below the amount (default false; needs integration 2.1.0 or newer).
 
 button_card_templates:
   firefly_piggy_banks:
@@ -25,6 +27,7 @@ button_card_templates:
       show_progress: true
       show_header: false
       exclude_from_total: []
+      show_notes: false
     custom_fields:
       pb: |
         [[[
@@ -32,6 +35,10 @@ button_card_templates:
             var group = variables.group;
             var showProgress = variables.show_progress !== false;
             var exclude = variables.exclude_from_total || [];
+            var showNotes = variables.show_notes === true;
+            var esc = function(t) {
+              return String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+            };
             var lang = (hass.locale && hass.locale.language) || hass.language || 'en';
             var currency = 'EUR';
             var money = function(v) {
@@ -55,7 +62,7 @@ button_card_templates:
               var d = a.target != null ? parseFloat(a.target) : null;
               var p = a.progress != null ? parseFloat(a.progress) : (d ? g / d * 100 : null);
 
-              rows.push({ name: name, g: g, d: d, p: p, sort: p != null ? p : -1 });
+              rows.push({ name: name, g: g, d: d, p: p, notes: a.notes || '', sort: p != null ? p : -1 });
               if (exclude.indexOf(name) === -1) {
                 saved += g;
                 if (d != null) target += d;
@@ -104,6 +111,10 @@ button_card_templates:
               h += '<span style="color:#6C757D;font-size:12px;"> / ' + (r.d != null ? money(r.d) : '—') + '</span>';
               h += '</div>';
               h += '</div>';
+
+              if (showNotes && r.notes) {
+                h += '<div style="color:#ADB5BD;font-size:12px;font-style:italic;margin-top:2px;white-space:pre-line;">' + esc(r.notes) + '</div>';
+              }
 
               if (showProgress) {
                 h += '<div style="display:flex;align-items:center;gap:8px;margin-top:5px;">';

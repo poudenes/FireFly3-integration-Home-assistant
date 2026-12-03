@@ -86,7 +86,7 @@ In the Home Assistant UI these states are shown translated (English and Dutch ar
 |---|---|
 | Total balance | `per_currency`, `account_count`, `period_start`, `period_end` |
 | Balance | `iban`, `account_number`, `role`, `active`, `include_net_worth`, `balance_date` |
-| Saved | `target`, `progress` (%), `group` (Firefly III group), `accounts` (linked accounts), `start_date`, `target_date`, `active` |
+| Saved | `target`, `progress` (%), `group` (Firefly III group), `accounts` (linked accounts), `start_date`, `target_date`, `active`, `notes` |
 | Status | `expected_date`, `next_expected_date`, `paid_on`, `amount_paid`, `payments_this_month`, `amount_min`, `amount_max`, `currency`, `frequency`, `group`, `period_start`, `period_end` |
 
 When Firefly III doesn't send a piggy bank's progress (for example when nothing has been saved yet),
@@ -132,6 +132,7 @@ template, and each card only sets the group.
   | `show_progress` | `true` | Show a progress bar per piggy bank. |
   | `show_header` | `false` | Show a grey line "*group* · N piggy banks" above the total. |
   | `exclude_from_total` | `[]` | Piggy bank names (without the "Piggy bank " prefix) that are listed but left out of the total and target. |
+  | `show_notes` | `false` | Show the piggy bank's notes from Firefly III in italics below the amount. |
 
 - **Seeing "No piggy banks found in group …"?** The group name doesn't match exactly, or those piggy banks
   aren't selected under **Configure**.

@@ -320,6 +320,7 @@ class PiggySensor(FireflyItemSensor):
             "accounts": accounts,
             "group": a.get("object_group_title"),
             "active": a.get("active"),
+            "notes": (a.get("notes") or "").strip() or None,
         }
 
 

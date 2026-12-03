@@ -3,6 +3,11 @@
 All notable changes to this project are documented here.
 Versions follow [Semantic Versioning](https://semver.org/): `MAJOR.MINOR.PATCH`.
 
+## [2.1.0] - 2026-12-03
+### Added
+- Piggy bank notes from Firefly III as the `notes` attribute on the *Saved* sensor.
+- Piggy bank card: `show_notes` option to show those notes in italics below the amount.
+
 ## [2.0.0] - 2026-12-01
 ### Breaking changes
 - All sensors, entity IDs, attributes, status values and device names are now in English.

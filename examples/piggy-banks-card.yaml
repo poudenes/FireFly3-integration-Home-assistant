@@ -21,6 +21,7 @@ cards:
 #       variables:
 #         group: Set aside from salary
 #         show_header: true
+#         show_notes: true
 #
 # - type: vertical-stack
 #   title: Yearly costs 2026
