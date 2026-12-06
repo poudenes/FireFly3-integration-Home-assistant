@@ -10,6 +10,7 @@ cards:
       group: Fixed costs
       exclude_from_total:
         - Groceries
+      accent_color: 'rgb(77, 34, 179)'   # optional; default '#4ECDC4'
 
 # More examples (each one a separate card):
 #

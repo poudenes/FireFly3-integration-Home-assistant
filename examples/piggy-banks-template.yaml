@@ -12,6 +12,8 @@
 #   exclude_from_total list of piggy bank names that are shown but left out of the total and target.
 #   show_notes         true/false – show the piggy bank's notes from Firefly III in italics
 #                      below the amount (default false; needs integration 2.1.0 or newer).
+#   accent_color       any CSS colour for the total and the background glow (default '#4ECDC4'),
+#                      e.g. 'rgb(77, 34, 179)' to match the Hevy cards.
 
 button_card_templates:
   firefly_piggy_banks:
@@ -28,6 +30,7 @@ button_card_templates:
       show_header: false
       exclude_from_total: []
       show_notes: false
+      accent_color: '#4ECDC4'
     custom_fields:
       pb: |
         [[[
@@ -40,6 +43,9 @@ button_card_templates:
               return String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
             };
             var lang = (hass.locale && hass.locale.language) || hass.language || 'en';
+            // Accent colour (same option as the Hevy cards); accent2 is a darker shade.
+            var accent = variables.accent_color || '#4ECDC4';
+            var accent2 = 'color-mix(in srgb, ' + accent + ' 80%, black)';
             var currency = 'EUR';
             var money = function(v) {
               return (parseFloat(v) || 0).toLocaleString(lang, { style: 'currency', currency: currency });
@@ -90,7 +96,7 @@ button_card_templates:
             if (variables.show_header) {
               h += '<div style="color:#6C757D;font-size:11px;margin-bottom:4px;">' + group + ' · ' + rows.length + ' piggy banks</div>';
             }
-            h += '<div style="color:#4ECDC4;font-size:18px;font-weight:700;">' + money(saved) + '</div>';
+            h += '<div style="color:' + accent + ';font-size:18px;font-weight:700;">' + money(saved) + '</div>';
             if (target > 0) {
               h += '<div style="color:#ADB5BD;font-size:12px;margin:2px 0 8px;">of ' + money(target) + ' · ' + Math.round(totPct) + '%</div>';
               h += '<div style="height:6px;background:#2B3035;border-radius:3px;overflow:hidden;margin-bottom:16px;">';
@@ -138,6 +144,10 @@ button_card_templates:
     styles:
       card:
         - padding: 18px
+        # Soft accent glow from the top-right corner, fading to the left.
+        - background-image: >-
+            [[[ var a = variables.accent_color || '#4ECDC4';
+            return 'radial-gradient(560px 340px at 100% 0%, color-mix(in srgb, ' + a + ' 14%, transparent), transparent 70%)'; ]]]
       grid:
         - grid-template-areas: '"pb"'
         - grid-template-columns: 1fr

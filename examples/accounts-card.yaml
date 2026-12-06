@@ -13,11 +13,16 @@ cards:
     tap_action:
       action: none
     triggers_update: all
+    variables:
+      accent_color: '#4ECDC4'   # any CSS colour, e.g. 'rgb(77, 34, 179)' or 'var(--primary-color)'
     custom_fields:
       acc: |
         [[[
           return (function() {
             var lang = (hass.locale && hass.locale.language) || hass.language || 'en';
+            // Accent colour (same option as the Hevy cards); accent2 is a darker shade.
+            var accent = variables.accent_color || '#4ECDC4';
+            var accent2 = 'color-mix(in srgb, ' + accent + ' 80%, black)';
             var currency = 'EUR';
             var money = function(v) {
               return (parseFloat(v) || 0).toLocaleString(lang, { style: 'currency', currency: currency });
@@ -49,7 +54,7 @@ cards:
             var positive = rows.reduce(function(n, r) { return n + Math.max(0, r.balance); }, 0);
 
             var h = '<div style="text-align:left;">';
-            h += '<div style="color:' + (sum < 0 ? '#E53935' : '#4ECDC4') + ';font-size:18px;font-weight:700;margin-bottom:12px;">' + money(sum) + '</div>';
+            h += '<div style="color:' + (sum < 0 ? '#E53935' : accent) + ';font-size:18px;font-weight:700;margin-bottom:12px;">' + money(sum) + '</div>';
 
             rows.forEach(function(r, i) {
               var neg = r.balance < 0;
@@ -58,7 +63,7 @@ cards:
 
               h += '<div style="padding:7px 0;' + (last ? '' : 'border-bottom:1px solid #2B3035;') + '">';
               h += '<div style="display:flex;align-items:center;gap:10px;">';
-              h += '<div style="width:30px;height:30px;flex-shrink:0;border-radius:50%;background:#2B3035;color:' + (neg ? '#E53935' : '#4ECDC4') + ';font-size:13px;font-weight:700;display:flex;align-items:center;justify-content:center;">' + r.name.charAt(0).toUpperCase() + '</div>';
+              h += '<div style="width:30px;height:30px;flex-shrink:0;border-radius:50%;background:#2B3035;color:' + (neg ? '#E53935' : accent) + ';font-size:13px;font-weight:700;display:flex;align-items:center;justify-content:center;">' + r.name.charAt(0).toUpperCase() + '</div>';
               h += '<div style="flex:1;min-width:0;">';
               h += '<div style="color:#F8F9FA;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">' + r.name + '</div>';
               if (r.iban) {
@@ -70,7 +75,7 @@ cards:
 
               if (!neg) {
                 h += '<div style="height:4px;background:#2B3035;border-radius:2px;overflow:hidden;margin:6px 0 0 40px;">';
-                h += '<div style="width:' + share + '%;height:100%;background:linear-gradient(90deg,#4ECDC4,#45B7AA);border-radius:2px;"></div>';
+                h += '<div style="width:' + share + '%;height:100%;background:linear-gradient(90deg,' + accent + ',' + accent2 + ');border-radius:2px;"></div>';
                 h += '</div>';
               }
               h += '</div>';
@@ -83,6 +88,10 @@ cards:
     styles:
       card:
         - padding: 18px
+        # Soft accent glow from the top-right corner, fading to the left.
+        - background-image: >-
+            [[[ var a = variables.accent_color || '#4ECDC4';
+            return 'radial-gradient(560px 340px at 100% 0%, color-mix(in srgb, ' + a + ' 14%, transparent), transparent 70%)'; ]]]
       grid:
         - grid-template-areas: '"acc"'
         - grid-template-columns: 1fr

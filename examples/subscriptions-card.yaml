@@ -13,11 +13,16 @@ cards:
     tap_action:
       action: none
     triggers_update: all
+    variables:
+      accent_color: '#4ECDC4'   # any CSS colour, e.g. 'rgb(77, 34, 179)' or 'var(--primary-color)'
     custom_fields:
       sub: |
         [[[
           return (function() {
             var lang = (hass.locale && hass.locale.language) || hass.language || 'en';
+            // Accent colour (same option as the Hevy cards); accent2 is a darker shade.
+            var accent = variables.accent_color || '#4ECDC4';
+            var accent2 = 'color-mix(in srgb, ' + accent + ' 80%, black)';
             var currency = 'EUR';
             var money = function(v) {
               return (parseFloat(v) || 0).toLocaleString(lang, { style: 'currency', currency: currency });
@@ -112,7 +117,7 @@ cards:
               h += '<div style="background:#E5393526;color:#E53935;font-size:10px;font-weight:700;padding:1px 7px;border-radius:8px;">' + overdue + ' overdue</div>';
             }
             h += '</div>';
-            h += '<div style="color:#4ECDC4;font-size:18px;font-weight:700;">' + money(open) + ' <span style="color:#ADB5BD;font-size:12px;font-weight:400;">still to pay</span></div>';
+            h += '<div style="color:' + accent + ';font-size:18px;font-weight:700;">' + money(open) + ' <span style="color:#ADB5BD;font-size:12px;font-weight:400;">still to pay</span></div>';
             h += '<div style="color:#ADB5BD;font-size:12px;margin:2px 0 8px;">' + money(paid) + ' paid of ' + money(total) + '</div>';
             h += '<div style="height:6px;background:#2B3035;border-radius:3px;overflow:hidden;">';
             h += '<div style="width:' + pct + '%;height:100%;background:linear-gradient(90deg,#43A047,#388E3C);border-radius:3px;"></div>';
@@ -120,7 +125,7 @@ cards:
             h += '<div style="height:2px;background:#3A4046;margin:14px 0 0;"></div>';
 
             if (thisMonth.length) {
-              h += section('This month', '#4ECDC4', thisMonth.length);
+              h += section('This month', accent, thisMonth.length);
               thisMonth.forEach(function(r, i) { h += row(r, i, thisMonth.length, false); });
             } else {
               h += '<div style="color:#6C757D;font-size:13px;margin-top:14px;">No subscriptions this month</div>';
@@ -138,6 +143,10 @@ cards:
     styles:
       card:
         - padding: 18px
+        # Soft accent glow from the top-right corner, fading to the left.
+        - background-image: >-
+            [[[ var a = variables.accent_color || '#4ECDC4';
+            return 'radial-gradient(560px 340px at 100% 0%, color-mix(in srgb, ' + a + ' 14%, transparent), transparent 70%)'; ]]]
       grid:
         - grid-template-areas: '"sub"'
         - grid-template-columns: 1fr

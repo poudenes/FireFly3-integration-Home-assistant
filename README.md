@@ -103,6 +103,19 @@ Dates, numbers and currency follow your Home Assistant language and the currency
 The cards find sensors by their entity ID, so don't rename the sensors. Renaming the *devices* is fine:
 the cards show the device name.
 
+### Accent colour
+The button-cards (1–3) have an `accent_color` variable, the same option the
+[Hevy to HA](https://github.com/poudenes/Hevy-To-HA) cards use, so both sets can share one look.
+It colours the totals and highlights, and gives the card a soft glow from the top-right corner that fades to the left.
+The default is `#4ECDC4`; any CSS colour works:
+
+```yaml
+variables:
+  accent_color: 'rgb(77, 34, 179)'   # or '#FF7A59', 'var(--primary-color)', …
+```
+
+The red-to-green colours of the piggy bank progress and the status colours of subscriptions don't change with the accent.
+
 ### 1. Accounts – [`accounts-card.yaml`](examples/accounts-card.yaml)
 - **Shows:** the total balance (red when negative), then every account with its initial, name,
   the last 4 digits of the IBAN and its balance. A bar shows each account's share of the positive total.
@@ -133,6 +146,7 @@ template, and each card only sets the group.
   | `show_header` | `false` | Show a grey line "*group* · N piggy banks" above the total. |
   | `exclude_from_total` | `[]` | Piggy bank names (without the "Piggy bank " prefix) that are listed but left out of the total and target. |
   | `show_notes` | `false` | Show the piggy bank's notes from Firefly III in italics below the amount. |
+  | `accent_color` | `#4ECDC4` | Accent colour for the total and the background glow (see [Accent colour](#accent-colour)). |
 
 - **Seeing "No piggy banks found in group …"?** The group name doesn't match exactly, or those piggy banks
   aren't selected under **Configure**.
