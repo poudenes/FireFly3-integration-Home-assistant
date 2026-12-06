@@ -1,4 +1,5 @@
 # Monthly subscriptions: this month's subscriptions (paid / open / overdue) and later ones.
+# Tip: since 2.2.0 the integration has a built-in version of this card that needs no button-card (see README).
 # Requires: custom:button-card (HACS → Frontend).
 # Dates, numbers and currency follow your Home Assistant language and the subscriptions' currency.
 

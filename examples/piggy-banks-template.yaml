@@ -1,4 +1,5 @@
 # button-card template: the piggy banks of one Firefly III group.
+# Tip: since 2.2.0 the integration has a built-in version of this card that needs no button-card (see README).
 #
 # Paste this block at the top of the raw dashboard configuration
 # (dashboard → ✏️ → ⋮ → Raw configuration editor), at the same level as `views:`.

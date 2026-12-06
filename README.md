@@ -11,7 +11,7 @@ and automations around your personal finances.
 - Read-only: the integration never changes anything in Firefly III, and it doesn't import individual transactions.
 - You choose exactly which accounts, piggy banks and subscriptions become sensors.
 - Subscriptions get a monthly status: paid, open, overdue or not due this month.
-- Comes with ready-made dashboard cards (see [Dashboard cards](#dashboard-cards)).
+- Comes with its own dashboard cards, no extra plugins needed (see [Dashboard cards](#dashboard-cards)).
 
 > **Upgrading from 1.x?** Version 2.0 renamed all sensors, attributes and status values from Dutch to English.
 > See [Upgrading to 2.0](#upgrading-to-20).
@@ -96,62 +96,85 @@ The domain is `firefly3`, deliberately different from Home Assistant's built-in 
 integration, so both can be installed side by side.
 
 ## Dashboard cards
-Ready-made cards are in the [`examples/`](examples) folder. Most of them need
-[button-card](https://github.com/custom-cards/button-card) (install it via HACS → **Frontend**).
-Dates, numbers and currency follow your Home Assistant language and the currency of your sensors.
+The integration ships its own dashboard cards. They load automatically after installing and restarting:
+you don't need to add resources or install other plugins such as button-card.
+
+On a dashboard click ✏️ → **Add card** and search for **Firefly III**, or add them in YAML:
+
+| Card | Type |
+|---|---|
+| Accounts | `custom:firefly-accounts-card` |
+| Piggy banks | `custom:firefly-piggy-banks-card` |
+| Subscriptions | `custom:firefly-subscriptions-card` |
+
+All cards can be set up in the visual editor. Dates, numbers and currency follow your Home Assistant language
+and the currency of your sensors. Click a row to open the sensor's details.
 
 The cards find sensors by their entity ID, so don't rename the sensors. Renaming the *devices* is fine:
 the cards show the device name.
 
-### Accent colour
-The button-cards (1–3) have an `accent_color` variable, the same option the
-[Hevy to HA](https://github.com/poudenes/Hevy-To-HA) cards use, so both sets can share one look.
-It colours the totals and highlights, and gives the card a soft glow from the top-right corner that fades to the left.
-The default is `#4ECDC4`; any CSS colour works:
+### Options for every card
+| Option | Default | Meaning |
+|---|---|---|
+| `title` | – | Title at the top of the card. |
+| `accent_color` | `#4ECDC4` | Accent colour, see below. |
 
-```yaml
-variables:
-  accent_color: 'rgb(77, 34, 179)'   # or '#FF7A59', 'var(--primary-color)', …
-```
+### Accent colour
+`accent_color` is the same option the [Hevy to HA](https://github.com/poudenes/Hevy-To-HA) cards use, so both
+sets can share one look. It colours the totals and highlights, and gives the card a soft glow from the top-right
+corner that fades to the left. Any CSS colour works, such as `'rgb(77, 34, 179)'`, `'#FF7A59'` or `'var(--primary-color)'`.
 
 The red-to-green colours of the piggy bank progress and the status colours of subscriptions don't change with the accent.
 
-### 1. Accounts – [`accounts-card.yaml`](examples/accounts-card.yaml)
+### Accounts – `custom:firefly-accounts-card`
+```yaml
+type: custom:firefly-accounts-card
+title: Accounts
+accent_color: 'rgb(77, 34, 179)'
+```
 - **Shows:** the total balance (red when negative), then every account with its initial, name,
   the last 4 digits of the IBAN and its balance. A bar shows each account's share of the positive total.
 - **Reads:** all `sensor.account_*_balance` sensors of this integration and their `iban` attribute.
 - **Sorting:** highest balance first. Negative balances are red and have no bar.
-- **Setup:** none. New accounts appear automatically.
 
-### 2. Piggy banks per group – [`piggy-banks-template.yaml`](examples/piggy-banks-template.yaml) + [`piggy-banks-card.yaml`](examples/piggy-banks-card.yaml)
-One card you reuse for each piggy bank group in Firefly III. The code lives in a single button-card
-template, and each card only sets the group.
+| Option | Default | Meaning |
+|---|---|---|
+| `show_iban` | `true` | Show the last 4 digits of the IBAN. |
+| `show_share` | `true` | Show the share bar below each account. |
 
+### Piggy banks – `custom:firefly-piggy-banks-card`
+Add one card per piggy bank group in Firefly III, or leave out `group` for one card with all piggy banks.
+```yaml
+type: custom:firefly-piggy-banks-card
+title: Fixed costs
+group: Fixed costs
+show_notes: true
+exclude_from_total:
+  - Groceries
+```
 - **Shows:** the total saved, "of … · …%" with a progress bar towards the combined target, then a divider,
   then per piggy bank the amount / target with its own bar and percentage. The percentage and the bars change
   colour smoothly from red (0%) via orange and yellow to green (100%). Piggy banks without a target show
   "/ —" and "no target set".
-- **Reads:** `sensor.piggy_bank_*_saved` and the attributes `group`, `target` and `progress`.
+- **Reads:** `sensor.piggy_bank_*_saved` and the attributes `group`, `target`, `progress` and `notes`.
 - **Sorting:** highest progress first; piggy banks without a target last.
-- **Install:**
-  1. Open your dashboard → ✏️ → ⋮ → **Raw configuration editor**.
-  2. Paste the `button_card_templates:` block from `piggy-banks-template.yaml` at the very top, at the same level as `views:`.
-  3. Add one card per group, as in `piggy-banks-card.yaml`.
-- **Variables:**
 
-  | Variable | Default | Meaning |
-  |---|---|---|
-  | `group` | `Other` | Group name exactly as in Firefly III (case-sensitive). Piggy banks without a group count as `Other`. |
-  | `show_progress` | `true` | Show a progress bar per piggy bank. |
-  | `show_header` | `false` | Show a grey line "*group* · N piggy banks" above the total. |
-  | `exclude_from_total` | `[]` | Piggy bank names (without the "Piggy bank " prefix) that are listed but left out of the total and target. |
-  | `show_notes` | `false` | Show the piggy bank's notes from Firefly III in italics below the amount. |
-  | `accent_color` | `#4ECDC4` | Accent colour for the total and the background glow (see [Accent colour](#accent-colour)). |
+| Option | Default | Meaning |
+|---|---|---|
+| `group` | all | Group name exactly as in Firefly III (case-sensitive). Piggy banks without a group count as `Other`. |
+| `show_progress` | `true` | Show a progress bar per piggy bank. |
+| `show_header` | `false` | Show a grey line "*group* · N piggy banks" above the total. |
+| `show_notes` | `false` | Show the piggy bank's notes from Firefly III in italics below the amount. |
+| `exclude_from_total` | `[]` | Piggy bank names (without the "Piggy bank " prefix) that are listed but left out of the total and target. |
 
-- **Seeing "No piggy banks found in group …"?** The group name doesn't match exactly, or those piggy banks
-  aren't selected under **Configure**.
+**Seeing "No piggy banks found in group …"?** The group name doesn't match exactly, or those piggy banks
+aren't selected under **Configure**.
 
-### 3. Monthly subscriptions – [`subscriptions-card.yaml`](examples/subscriptions-card.yaml)
+### Subscriptions – `custom:firefly-subscriptions-card`
+```yaml
+type: custom:firefly-subscriptions-card
+title: Monthly expenses
+```
 - **Shows:** the amount still to pay this month, "… paid of …" with a progress bar, a red badge when
   something is overdue, and a divider. Below that, two lists:
   - **This month:** subscriptions that are paid, open or overdue, with a date tile
@@ -160,14 +183,23 @@ template, and each card only sets the group.
 - **Reads:** `sensor.subscription_*_status` and the attributes `amount_min`, `amount_max`,
   `amount_paid`, `paid_on`, `expected_date` and `currency`. Inactive subscriptions are skipped.
 - **Sorting:** paid subscriptions first, then the ones still to pay, each group by name.
-  The *Later* list is sorted by name.
 - **Amounts:** the actual amount paid when paid; otherwise the average of the minimum and maximum amount.
-- **Colours:** change them in the `stat` block at the top of the code.
 
-### 4. Accounts as a table – [`accounts-markdown-card.yaml`](examples/accounts-markdown-card.yaml)
-- **Shows:** a simple *Account | Balance* table with a total row; negative balances in red.
-- **Reads:** the same `sensor.account_*_balance` sensors as card 1, via `integration_entities('firefly3')`.
-- **Why use it:** it's a standard Markdown card, so it doesn't need button-card.
+| Option | Default | Meaning |
+|---|---|---|
+| `show_later` | `true` | Show the *Later* list. |
+| `sort_later` | `name` | Sort the *Later* list by `name` or by expected `date`. |
+
+### button-card and Markdown versions
+The [`examples/`](examples) folder still has the older YAML versions of these cards. They need
+[button-card](https://github.com/custom-cards/button-card) and are useful if you want to change the code yourself.
+[`accounts-markdown-card.yaml`](examples/accounts-markdown-card.yaml) is a simple *Account | Balance* table
+in a standard Markdown card.
+
+### Cards not showing up?
+- Restart Home Assistant after installing or updating, then reload the browser (on the app: clear the frontend cache).
+- The browser console should show `FIREFLY-CARDS v…`. If it doesn't, add `/firefly3/firefly-cards.js`
+  as a JavaScript module under **Settings → Dashboards → ⋮ → Resources**.
 
 ## Upgrading to 2.0
 Version 2.0 renamed everything from Dutch to English. On the first start after updating, the integration
@@ -185,7 +217,7 @@ left alone, and so is any ID whose new name is already taken (a warning appears 
 | Device names "Rekening …", "Spaarpot …", "Abonnement …" | "Account …", "Piggy bank …", "Subscription …" |
 
 What you need to update yourself:
-- **Dashboards:** replace the cards with the new versions from [`examples/`](examples). Old cards look for the Dutch names.
+- **Dashboards:** replace the cards with the built-in cards (see [Dashboard cards](#dashboard-cards)) or the new versions from [`examples/`](examples). Old cards look for the Dutch names.
 - **Automations, scripts and templates** that use the old status values or attribute names.
 - If you used `device_attr(..., 'name')` or the device name in templates: the prefix is now English.
 

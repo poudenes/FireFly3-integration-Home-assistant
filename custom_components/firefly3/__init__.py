@@ -3,21 +3,35 @@
 from __future__ import annotations
 
 import logging
+from pathlib import Path
 
+from homeassistant.components.frontend import add_extra_js_url
+from homeassistant.components.http import StaticPathConfig
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import CONF_API_TOKEN, CONF_URL, CONF_VERIFY_SSL, Platform
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.exceptions import ConfigEntryAuthFailed
-from homeassistant.helpers import device_registry as dr, entity_registry as er
+from homeassistant.helpers import config_validation as cv, device_registry as dr, entity_registry as er
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
+from homeassistant.helpers.typing import ConfigType
+from homeassistant.loader import async_get_integration
 
 from .api import FireflyApi
-from .const import CONF_ACCOUNTS, CONF_BILLS, CONF_PIGGY_BANKS, DOMAIN, LEGACY_TOKEN_KEYS
+from .const import (
+    CONF_ACCOUNTS,
+    CONF_BILLS,
+    CONF_PIGGY_BANKS,
+    DOMAIN,
+    FRONTEND_CARDS_FILE,
+    FRONTEND_URL_BASE,
+    LEGACY_TOKEN_KEYS,
+)
 from .coordinator import FireflyConfigEntry, FireflyCoordinator
 
 _LOGGER = logging.getLogger(__name__)
 
 PLATFORMS = [Platform.SENSOR]
+CONFIG_SCHEMA = cv.config_entry_only_config_schema(DOMAIN)
 
 # Entity ID renames for 2.0.0 (Dutch -> English), per kind and sensor key:
 # kind: (old device prefix, new device prefix, {key: (old suffix, new suffix)})
@@ -45,6 +59,23 @@ _RENAMES: dict[str, tuple[str, str, dict[str, tuple[str, str]]]] = {
         },
     ),
 }
+
+
+async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
+    """Serve the bundled Lovelace cards and load them on every dashboard."""
+    if getattr(hass, "http", None) is None:
+        return True  # no web server (e.g. tests)
+    url = f"{FRONTEND_URL_BASE}/{FRONTEND_CARDS_FILE}"
+    path = Path(__file__).parent / "frontend" / FRONTEND_CARDS_FILE
+    await hass.http.async_register_static_paths([StaticPathConfig(url, str(path), True)])
+    version = (await async_get_integration(hass, DOMAIN)).version
+    try:
+        add_extra_js_url(hass, f"{url}?v={version}")
+    except KeyError:
+        _LOGGER.warning(
+            "Frontend not loaded; add %s as a dashboard resource to use the Firefly III cards", url
+        )
+    return True
 
 
 def _english_entity_id(entry_id: str, unique_id: str, entity_id: str) -> str | None:

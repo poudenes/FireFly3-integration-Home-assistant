@@ -3,6 +3,17 @@
 All notable changes to this project are documented here.
 Versions follow [Semantic Versioning](https://semver.org/): `MAJOR.MINOR.PATCH`.
 
+## [2.2.0] - 2026-12-06
+### Added
+- Built-in dashboard cards, loaded automatically by the integration: `custom:firefly-accounts-card`,
+  `custom:firefly-piggy-banks-card` and `custom:firefly-subscriptions-card`. They need no button-card,
+  work in the visual card editor, support `accent_color` and open the sensor's details on click.
+- Piggy banks card: leave out `group` to show all piggy banks. Subscriptions card: `show_later` and `sort_later`.
+  Accounts card: `show_iban` and `show_share`.
+
+### Changed
+- The button-card YAML in `examples/` is kept as an alternative for people who want to edit the code.
+
 ## [2.1.0] - 2026-12-03
 ### Added
 - Piggy bank notes from Firefly III as the `notes` attribute on the *Saved* sensor.
