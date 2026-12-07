@@ -180,3 +180,25 @@ async def _async_reload(hass: HomeAssistant, entry: FireflyConfigEntry) -> None:
 
 async def async_unload_entry(hass: HomeAssistant, entry: FireflyConfigEntry) -> bool:
     return await hass.config_entries.async_unload_platforms(entry, PLATFORMS)
+
+
+async def async_remove_config_entry_device(
+    hass: HomeAssistant, entry: FireflyConfigEntry, device: dr.DeviceEntry
+) -> bool:
+    """Allow deleting a device whose account, piggy bank or subscription is gone from Firefly III.
+
+    The main "Firefly III" device and devices of items that still exist can't be deleted.
+    """
+    eid = entry.entry_id
+    coordinator = getattr(entry, "runtime_data", None)
+    data = coordinator.data if coordinator is not None else None
+    for domain, ident in device.identifiers:
+        if domain != DOMAIN or ident == eid:
+            continue
+        for kind in (CONF_ACCOUNTS, CONF_PIGGY_BANKS, CONF_BILLS):
+            prefix = f"{eid}_{kind}_"
+            if ident.startswith(prefix):
+                if data is None:
+                    return True  # not loaded: an item that still exists comes back on the next start
+                return ident.removeprefix(prefix) not in getattr(data, kind)
+    return False

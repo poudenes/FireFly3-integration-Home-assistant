@@ -7,7 +7,7 @@
  * Bundled with the integration: https://github.com/poudenes/FireFly3-integration-Home-assistant
  * No other frontend plugins (such as button-card) are needed.
  */
-const VERSION = "2.2.0";
+const VERSION = "2.2.1";
 const DOCS = "https://github.com/poudenes/FireFly3-integration-Home-assistant";
 const DEFAULT_ACCENT = "#4ECDC4";
 

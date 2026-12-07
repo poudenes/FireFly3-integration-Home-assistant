@@ -3,6 +3,12 @@
 All notable changes to this project are documented here.
 Versions follow [Semantic Versioning](https://semver.org/): `MAJOR.MINOR.PATCH`.
 
+## [2.2.1] - 2026-12-07
+### Fixed
+- Outdated devices can now be deleted by hand. Devices of accounts, piggy banks or subscriptions that no longer
+  exist in Firefly III get a **Delete** button on their device page. Devices of items that still exist,
+  and the main "Firefly III" device, stay protected.
+
 ## [2.2.0] - 2026-12-06
 ### Added
 - Built-in dashboard cards, loaded automatically by the integration: `custom:firefly-accounts-card`,
